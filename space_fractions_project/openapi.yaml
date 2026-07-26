@@ -1,0 +1,128 @@
+openapi: 3.0.0
+info:
+  title: Space Fractions API
+  description: REST API for the Space Fractions microservices learning game
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: GameComponent
+  - url: http://localhost:3001
+    description: QuestionComponent
+  - url: http://localhost:3002
+    description: UserComponent
+paths:
+  /play:
+    get:
+      summary: Start a game session
+      tags: [Game]
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Game started
+  /submit-answer:
+    post:
+      summary: Submit an answer for the current question
+      tags: [Game]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId, answer]
+              properties:
+                sessionId:
+                  type: string
+                answer:
+                  type: string
+      responses:
+        '200':
+          description: Answer processed
+  /help:
+    get:
+      summary: View game help and instructions
+      tags: [Game]
+      responses:
+        '200':
+          description: Help content returned
+  /score:
+    get:
+      summary: View score for a user
+      tags: [Game]
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User score returned
+  /questions:
+    get:
+      summary: List curriculum questions
+      tags: [Question]
+      responses:
+        '200':
+          description: Question list returned
+    post:
+      summary: Create a question (admin only)
+      tags: [Question]
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Question created
+  /questions/check-answer:
+    post:
+      summary: Validate an answer for a question
+      tags: [Question]
+      responses:
+        '200':
+          description: Validation result returned
+  /users/login:
+    post:
+      summary: Authenticate a user and receive a bearer token
+      tags: [User]
+      responses:
+        '200':
+          description: Login successful
+  /scores:
+    get:
+      summary: View score leaderboard
+      tags: [User]
+      responses:
+        '200':
+          description: Scoreboard returned
+    post:
+      summary: Record a score (authenticated)
+      tags: [User]
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Score saved
+  /users/{id}/score:
+    get:
+      summary: View a user's best score
+      tags: [User]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User score returned
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

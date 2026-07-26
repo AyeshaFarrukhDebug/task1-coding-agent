@@ -1,0 +1,5 @@
+CREATE TABLE games (
+  id SERIAL PRIMARY KEY,
+  game_state JSONB NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);

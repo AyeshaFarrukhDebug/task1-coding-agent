@@ -1,0 +1,14 @@
+{
+  "name": "space-fractions",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix question-component && npm install --prefix user-component && npm install --prefix game-component",
+    "test:all": "npm test --prefix question-component && npm test --prefix user-component && npm test --prefix game-component",
+    "start": "node scripts/start-all.js",
+    "demo": "node scripts/verify-demo.js",
+    "start:question": "npm start --prefix question-component",
+    "start:user": "npm start --prefix user-component",
+    "start:game": "npm start --prefix game-component"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "project_metadata": {
+    "name": "Space Fractions",
+    "description": "A web-based, interactive learning tool designed to improve fraction-solving skills for sixth-grade students.",
+    "style": "Microservices",
+    "deployment": "Cloud-based infrastructure"
+  },
+  "components": [
+    {
+      "name": "GameComponent",
+      "responsibilities": "Responsible for game logic, user interaction, and owns the game state data.",
+      "recommended_stack": {
+        "language_runtime": "Node.js 18",
+        "web_framework": "Express.js 4",
+        "rpc_http": "RESTful API",
+        "persistence": "PostgreSQL 14",
+        "cache": "Redis 6",
+        "messaging": "RabbitMQ 3",
+        "search": "Elasticsearch 7",
+        "authn_authz": "OAuth2",
+        "observability": "Prometheus 2",
+        "container_runtime": "Docker 20"
+      },
+      "external_apis": "openapi: 3.0.0\ninfo:\n  title: Space Fractions Game API\n  version: 1.0.0\npaths:\n  /play:\n    get:\n      summary: Play the game\n      responses:\n        '200':\n          description: Game started\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  gameId:\n                    type: integer\n  /score:\n    get:\n      summary: View score\n      responses:\n        '200':\n          description: Score retrieved",
+      "internal_contracts": "syntax = \"proto3\";\npackage spacefractions;\nservice GameService {\n  rpc Play(PlayRequest) returns (PlayResponse) {}\n}\nmessage PlayRequest {\n  int32 gameId = 1;\n}\nmessage PlayResponse {\n  int32 gameId = 1;\n}",
+      "data_model": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  game_state JSONB NOT NULL\n);",
+      "dependencies": [
+        "QuestionComponent",
+        "UserComponent",
+        "AdminComponent"
+      ]
+    },
+    {
+      "name": "QuestionComponent",
+      "responsibilities": "Responsible for question management, data persistence, and serving fraction questions and prompts.",
+      "recommended_stack": {
+        "language_runtime": "Node.js 18",
+        "web_framework": "Express.js 4",
+        "rpc_http": "RESTful API",
+        "persistence": "PostgreSQL 14",
+        "cache": "Redis 6",
+        "messaging": "RabbitMQ 3",
+        "search": "Elasticsearch 7",
+        "authn_authz": "OAuth2",
+        "observability": "Prometheus 2",
+        "container_runtime": "Docker 20"
+      },
+      "external_apis": "openapi: 3.0.0\ninfo:\n  title: Space Fractions Question API\n  version: 1.0.0\npaths:\n  /questions:\n    get:\n      summary: Get all questions\n      responses:\n        '200':\n          description: List of questions\n    post:\n      summary: Update questions\n      responses:\n        '200':\n          description: Question updated successfully",
+      "internal_contracts": "syntax = \"proto3\";\npackage spacefractions;\nservice QuestionService {\n  rpc GetPrompt(PromptRequest) returns (PromptResponse) {}\n}\nmessage PromptRequest {\n  int32 questionId = 1;\n}\nmessage PromptResponse {\n  string prompt = 1;\n  repeated string options = 2;\n}",
+      "data_model": "CREATE TABLE questions (\n  id SERIAL PRIMARY KEY,\n  prompt TEXT NOT NULL,\n  options JSONB NOT NULL,\n  answer TEXT NOT NULL\n);",
+      "dependencies": []
+    },
+    {
+      "name": "UserComponent",
+      "responsibilities": "Responsible for user authentication, authorization, registration, and user profiles.",
+      "recommended_stack": {
+        "language_runtime": "Node.js 18",
+        "web_framework": "Express.js 4",
+        "rpc_http": "RESTful API",
+        "persistence": "PostgreSQL 14",
+        "cache": "Redis 6",
+        "messaging": "RabbitMQ 3",
+        "search": "Elasticsearch 7",
+        "authn_authz": "OAuth2",
+        "observability": "Prometheus 2",
+        "container_runtime": "Docker 20"
+      },
+      "external_apis": "openapi: 3.0.0\ninfo:\n  title: Space Fractions User API\n  version: 1.0.0\npaths:\n  /users:\n    post:\n      summary: Register user\n      responses:\n        '201':\n          description: User created\n  /users/{id}/score:\n    get:\n      summary: Get user score\n      responses:\n        '200':\n          description: User score retrieved",
+      "internal_contracts": "syntax = \"proto3\";\npackage spacefractions;\nservice UserService {\n  rpc Authenticate(AuthRequest) returns (AuthResponse) {}\n}\nmessage AuthRequest {\n  string username = 1;\n  string password = 2;\n}\nmessage AuthResponse {\n  string token = 1;\n}",
+      "data_model": "CREATE TABLE users (\n  id SERIAL PRIMARY KEY,\n  username VARCHAR(255) UNIQUE NOT NULL,\n  password_hash VARCHAR(255) NOT NULL\n);\nCREATE TABLE scores (\n  id SERIAL PRIMARY KEY,\n  user_id INT REFERENCES users(id),\n  score INT NOT NULL\n);",
+      "dependencies": []
+    },
+    {
+      "name": "AdminComponent",
+      "responsibilities": "Responsible for administrative controls and system maintenance.",
+      "recommended_stack": {
+        "language_runtime": "Node.js 18",
+        "web_framework": "Express.js 4",
+        "rpc_http": "RESTful API",
+        "persistence": "PostgreSQL 14",
+        "cache": "Redis 6",
+        "messaging": "RabbitMQ 3",
+        "search": "Elasticsearch 7",
+        "authn_authz": "OAuth2",
+        "observability": "Prometheus 2",
+        "container_runtime": "Docker 20"
+      },
+      "external_apis": "openapi: 3.0.0\ninfo:\n  title: Space Fractions Admin API\n  version: 1.0.0\npaths:\n  /admin/questions:\n    put:\n      summary: Update questions via admin portal\n      responses:\n        '200':\n          description: Updated successfully",
+      "internal_contracts": "syntax = \"proto3\";\npackage spacefractions;\nservice AdminService {\n  rpc UpdateConfig(AdminRequest) returns (AdminResponse) {}\n}\nmessage AdminRequest {\n  string configKey = 1;\n}\nmessage AdminResponse {\n  bool success = 1;\n}",
+      "data_model": "CREATE TABLE admin_logs (\n  id SERIAL PRIMARY KEY,\n  action TEXT NOT NULL,\n  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);",
+      "dependencies": [
+        "QuestionComponent"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "FR-1",
+      "short_text": "Play game",
+      "diagrams": [
+        "UseCaseDiagram",
+        "SequenceDiagram1",
+        "CollaborationDiagram1"
+      ],
+      "components": [
+        "GameComponent"
+      ],
+      "artifacts": [
+        "openapi.yaml",
+        "internal.proto"
+      ],
+      "rationale": "Allows users to play the game"
+    },
+    {
+      "id": "FR-2",
+      "short_text": "View Score",
+      "diagrams": [
+        "UseCaseDiagram",
+        "ClassDiagram"
+      ],
+      "components": [
+        "GameComponent",
+        "UserComponent"
+      ],
+      "artifacts": [
+        "openapi.yaml"
+      ],
+      "rationale": "Allows users to view their current score and performance"
+    },
+    {
+      "id": "FR-3",
+      "short_text": "Update Questions",
+      "diagrams": [
+        "UseCaseDiagram",
+        "SequenceDiagram2",
+        "CollaborationDiagram2"
+      ],
+      "components": [
+        "AdminComponent",
+        "QuestionComponent"
+      ],
+      "artifacts": [
+        "sql/question_ddl.sql"
+      ],
+      "rationale": "Allows admins to update and manage the question bank"
+    },
+    {
+      "id": "FR-4",
+      "short_text": "View Help",
+      "diagrams": [
+        "UseCaseDiagram"
+      ],
+      "components": [
+        "GameComponent"
+      ],
+      "artifacts": [
+        "openapi.yaml"
+      ],
+      "rationale": "Allows users to view help documentation during the game session"
+    },
+    {
+      "id": "NFR-1",
+      "short_text": "Performance",
+      "diagrams": [
+        "SequenceDiagram1"
+      ],
+      "components": [
+        "GameComponent"
+      ],
+      "artifacts": [
+        "internal.proto"
+      ],
+      "rationale": "Ensures the game responds quickly to user input"
+    },
+    {
+      "id": "ASR-1",
+      "short_text": "Data durability",
+      "diagrams": [
+        "DeploymentDiagram",
+        "ContainerDiagram"
+      ],
+      "components": [
+        "QuestionComponent"
+      ],
+      "artifacts": [
+        "sql/question_ddl.sql"
+      ],
+      "rationale": "Ensures that question data is persisted and recoverable"
+    },
+    {
+      "id": "ASR-2",
+      "short_text": "Security",
+      "diagrams": [
+        "ComponentDiagram"
+      ],
+      "components": [
+        "UserComponent",
+        "GameComponent"
+      ],
+      "artifacts": [
+        "openapi.yaml"
+      ],
+      "rationale": "Implement encryption and secure authentication across services"
+    }
+  ],
+  "k8s_deployments": {
+    "spec": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions-game\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: spacefractions-game\n  template:\n    metadata:\n      labels:\n        app: spacefractions-game\n    spec:\n      containers:\n      - name: game\n        image: spacefractions-game:latest\n        ports:\n        - containerPort: 80\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions-question\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: spacefractions-question\n  template:\n    metadata:\n      labels:\n        app: spacefractions-question\n    spec:\n      containers:\n      - name: question\n        image: spacefractions-question:latest\n        ports:\n        - containerPort: 80\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: spacefractions-user\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: spacefractions-user\n  template:\n    metadata:\n      labels:\n        app: spacefractions-user\n    spec:\n      containers:\n      - name: user\n        image: spacefractions-user:latest\n        ports:\n        - containerPort: 80"
+  },
+  "operations_security": {
+    "auth": "Implement OAuth2 for authentication and authorization with secure password storage and transmission.",
+    "secrets": "Use a secrets manager like Hashicorp's Vault and rotate secrets regularly.",
+    "observability": {
+      "metrics": [
+        "Game start rate",
+        "Game completion rate",
+        "User engagement",
+        "Question response rate",
+        "Question accuracy rate"
+      ],
+      "slo": "99.99% uptime"
+    }
+  }
+}

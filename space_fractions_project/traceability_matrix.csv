@@ -1,0 +1,8 @@
+Requirement ID,Short Text,Diagrams,Components,Artifacts,Rationale
+FR-1,Play game,"UseCaseDiagram, SequenceDiagram1, ActivityDiagram",GameComponent,"game-component/app.js, openapi.yaml, internal.proto",Allows users to play the game via /play and /submit-answer
+FR-2,View Score,"UseCaseDiagram, ActivityDiagram","GameComponent, UserComponent","user-component/app.js, openapi.yaml",Allows users to view scores via /scores and /users/{id}/score
+FR-3,Update Questions,"UseCaseDiagram, SequenceDiagram2",QuestionComponent,"question-component/app.js, sql/question_ddl.sql",Allows admins to create questions via POST /questions
+FR-4,View Help,UseCaseDiagram,GameComponent,"game-component/app.js, openapi.yaml",Allows users to view help documentation via GET /help
+NFR-1,Performance,SequenceDiagram1,GameComponent,"internal.proto, scripts/start-all.js",REST-based inter-service calls with health checks and local multi-service startup
+ASR-1,Data durability,"DeploymentDiagram, ContainerDiagram","QuestionComponent, GameComponent, UserComponent","sql/init.sql, sql/game_ddl.sql, sql/question_ddl.sql, sql/user_ddl.sql",PostgreSQL persistence with in-memory fallback for local testing
+ASR-2,Security,ComponentDiagram,UserComponent,"user-component/auth.js, openapi.yaml",Bearer token authentication protects score and admin routes
